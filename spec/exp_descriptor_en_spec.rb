@@ -1,4 +1,5 @@
 # encoding: utf-8
+# encoding: utf-8
 require 'cronex'
 
 module Cronex
@@ -425,6 +426,58 @@ module Cronex
         tz = TZInfo::Timezone.get('Europe/Vienna')
         hour = tz.period_for_local(Time.now).zone_identifier.to_s == 'CEST' ? 1 : 12
         expect(desc('0-10 11 * * *', timezone: 'Europe/Vienna')).to eq("Every minute between #{hour}:00 PM and #{hour}:10 PM")
+      end
+    end
+
+    context 'comma-separated ranges' do
+      it 'handles comma+range in hours' do
+        expect(desc('0 0-5,10-15 14,18 * *')).
+          .to eq('At 12:00 AM, 01:00 AM through 05:59 AM, 10:00 AM through 03:59 PM, on day 14 and 18 of the month')
+      end
+
+      it 'handles comma+range in minutes' do
+        expect(desc('0-5,10-15 9 * * *'))
+          .not_to include('05,10')
+      end
+
+      it 'hours with comma-separated ranges falls through to else branch' do
+        expect(desc('0 30 0-5,10-15 * * *')).to eq('At 30 minutes past the hour, between 12:00 AM and 5:00 AM, between 10:00 AM and 3:00 PM')
+      end
+
+      it 'hours with plain comma list (no ranges) still uses at-list format' do
+        expect(desc('0 30 6,14,16 * * *')).to eq('At 6:30 AM, 2:30 PM and 4:30 PM')
+      end
+
+      it 'minutes with two ranges' do
+        expect(desc('0 1-2,4-5 * * * *')).to eq('At 1 through 2 and 4 through 5 minutes past the hour')
+      end
+
+      it 'minutes with three ranges' do
+        expect(desc('0 1-5,10-15,20-25 * * * *')).to eq('At 1 through 5, 10 through 15 and 20 through 25 minutes past the hour')
+      end
+
+      it 'minutes with a range and a single value mixed' do
+        expect(desc('0 1-5,10 * * * *')).to eq('At 1 through 5 and 10 minutes past the hour')
+      end
+
+      it 'minutes with a single value and a range mixed' do
+        expect(desc('0 10,1-5 * * * *')).to eq('At 10 and 1 through 5 minutes past the hour')
+      end
+
+      it 'minutes with comma-separated ranges and an interval' do
+        expect(desc('0 1-5,10-15/2 * * * *')).to eq('Every 2 minutes, between 10 and 15 minutes past the hour, at 1 through 5 minutes past the hour')
+      end
+
+      it 'day of month with comma-separated ranges' do
+        expect(desc('0 0 12 1-5,10-15 * *')).to eq('At 12:00 PM, on day 1 through 5 and 10 through 15 of the month')
+      end
+
+      it 'months with comma-separated ranges' do
+        expect(desc('0 0 0 * 1-3,6-8 *')).to eq('At 12:00 AM, January through March and June through August')
+      end
+
+      it 'hours with three comma-separated ranges' do
+        expect(desc('0 0 0-2,6-8,12-14 * * *')).to eq('At 0 minutes past the hour, between 12:00 AM and 2:00 AM, between 6:00 AM and 8:00 AM, between 12:00 PM and 2:00 PM')
       end
     end
   end
