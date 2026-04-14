@@ -15,9 +15,7 @@ Gem::Specification.new do |spec|
 
   spec.license       = 'Apache-2.0'
 
-  spec.files         = `git ls-files`.split($OUTPUT_RECORD_SEPARATOR)
-  spec.executables   = spec.files.grep(/^bin\//) { |f| File.basename(f) }
-  spec.test_files    = spec.files.grep(/^(test|spec|features)\//)
+  spec.files         = `git ls-files lib resources`.split($OUTPUT_RECORD_SEPARATOR) + ['CHANGELOG.md', 'LICENSE.md', 'README.md']
   spec.require_paths = ['lib']
 
   spec.add_runtime_dependency 'tzinfo'
